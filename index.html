@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giochi di Natale</title>
+<meta name="claude:search" content="Pagina che raccoglie sei giochi natalizi online per bambini della scuola primaria: puzzle, memory, ghirlanda della memoria, simmetria, trova il doppio e indovina lo zoom. Grandi pulsanti colorati con simboli e testi in maiuscolo aprono ogni gioco. Sfondo verde con neve e stelle dorate.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#123d2f;--red:#c8233a;--gold:#f4c542;--ink:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.4 "Baloo 2",system-ui,sans-serif;text-transform:uppercase;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);padding:22px 16px 26px;text-align:center;position:relative;box-shadow:0 6px 0 #8e1526;overflow:hidden}
+header h1{margin:0;font-size:clamp(34px,7vw,64px);line-height:1.05;font-weight:800;position:relative}
+header p{margin:6px 0 0;font-size:clamp(17px,2.6vw,22px);position:relative}
+header svg.snow{position:absolute;inset:0;width:100%;height:100%}
+#fs{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#3a2a00;border:0;border-radius:14px;min-height:44px;padding:6px 14px;font:inherit;text-transform:inherit;cursor:pointer;box-shadow:0 4px 0 #b58c12}
+#fs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+@media(max-width:600px){#fs span{display:none}header{padding-top:58px}}
+</style>
+<header>
+  <svg class="snow" id="snow" aria-hidden="true"></svg>
+  <button id="fs"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>SCHERMO INTERO</span></button>
+  <h1>GIOCHI DI NATALE</h1>
+  <p>SCEGLI UN GIOCO E DIVERTITI!</p>
+</header>
+<style>
+main{max-width:1100px;margin:0 auto;padding:28px 16px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+a.g{display:flex;align-items:center;gap:16px;padding:16px;border-radius:22px;text-decoration:none;color:var(--ink);background:var(--c);box-shadow:0 7px 0 rgba(0,0,0,.35);transition:transform .12s}
+a.g:hover{transform:translateY(-3px)}
+a.g:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+a.g:focus-visible{outline:5px solid var(--gold);outline-offset:4px}
+a.g .ic{width:92px;height:92px;flex:none;background:#fffaf0;border-radius:18px;display:grid;place-items:center}
+a.g .ic svg{width:74px;height:74px}
+a.g b{display:block;font-size:clamp(22px,3vw,27px);line-height:1.05}
+a.g small{display:block;font-size:16px;opacity:.95;margin-top:4px;line-height:1.25}
+a.g .n{background:var(--gold);color:#3a2a00;border-radius:50%;width:34px;height:34px;display:inline-grid;place-items:center;font-size:18px;margin-bottom:4px}
+.lock{position:relative}.lock .pad{position:absolute;top:-10px;right:-10px;width:46px;height:46px;background:var(--gold);border-radius:50%;display:grid;place-items:center;box-shadow:0 3px 0 #b58c12}
+.lock .pad svg{width:26px;height:26px;fill:none;stroke:#3a2a00;stroke-width:2.8;stroke-linecap:round}
+button.g{border:0;font:inherit;text-transform:inherit;text-align:start;cursor:pointer;width:100%}
+#dlg{position:fixed;inset:0;background:#0b2a20e6;display:grid;place-items:center;padding:16px;z-index:50}
+#dlg[hidden]{display:none}
+#dlg .box{background:var(--red);border:6px solid var(--gold);border-radius:24px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 0 #8e1526}
+#dlg h2{margin:0 0 6px;font-size:clamp(26px,6vw,36px);line-height:1.1;display:flex;align-items:center;justify-content:center;gap:10px}
+#dlg h2 svg{width:40px;height:40px;fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linecap:round}
+#code{width:100%;font:800 28px/1.2 "Baloo 2",sans-serif;text-transform:uppercase;text-align:center;letter-spacing:.08em;padding:10px;border-radius:14px;border:4px solid var(--gold);margin:8px 0}
+#dlg .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#dlg .row button,#dlg .row a{flex:1 1 130px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:14px;font:inherit;text-transform:inherit;cursor:pointer;text-decoration:none;padding:6px 14px}
+#ok{background:var(--gold);color:#3a2a00;box-shadow:0 4px 0 #b58c12}
+#no{background:var(--ink);color:#123d2f;box-shadow:0 4px 0 #b9b2a0}
+#open{background:#2fa865;color:#fff;box-shadow:0 4px 0 #1b6b3e;font-size:22px}
+#err{min-height:1.4em;margin:4px 0 10px;color:#ffe08a}
+footer{text-align:center;padding:0 16px 30px;font-size:15px;opacity:.85}
+</style>
+<main id="list"></main>
+<div id="dlg" hidden><div class="box">
+<h2><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>CODICE SEGRETO</h2>
+<p style="margin:0">SCRIVI IL CODICE CHE TI HA DATO LA MAESTRA</p>
+<form id="frm"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="CODICE SEGRETO"><p id="err"></p>
+<div class="row" id="btns"><button type="button" id="no">CHIUDI</button><button type="submit" id="ok">APRI</button></div></form>
+</div></div>
+<footer>BUONE VACANZE E BUON NATALE DALLA TUA MAESTRA!</footer>
+<script>
+{
+const G=[
+ ['PUZZLE DI NATALE','TRASCINA I PEZZI E RICOMPONI L\'IMMAGINE','puzzle.html','#2f7d5a','<path d="M10 10h24v10a6 6 0 1 0 0 0v4h0v10H24a6 6 0 1 1 0 0H10z" fill="#f4c542"/><path d="M40 10h24v24H54a6 6 0 1 0 0 0H40V24a6 6 0 1 1 0 0z" fill="#c8233a"/><path d="M10 40h10a6 6 0 1 1 0 0h14v24H10z" fill="#2fa865"/><path d="M40 40h24v24H40z" fill="#2f80ed"/>'],
+ ['MEMORY DI NATALE','GIRA LE CARTE E TROVA LE COPPIE','memory.html','#c8233a','<rect x="6" y="12" width="28" height="44" rx="5" fill="#c8233a"/><path d="M20 24l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#f4c542"/><rect x="40" y="18" width="28" height="44" rx="5" fill="#fff" stroke="#2fa865" stroke-width="3"/><path d="M54 26L44 42h6l-8 10h24l-8-10h6z" fill="#2fa865"/>'],
+ ['LA GHIRLANDA DELLA MEMORIA','GUARDA, ASCOLTA E RIPETI LA SEQUENZA','ghirlanda.html','#2f5fb0','<circle cx="37" cy="37" r="22" fill="none" stroke="#1f8a4c" stroke-width="12"/><circle cx="37" cy="13" r="9" fill="#e63946"/><circle cx="61" cy="37" r="9" fill="#2f80ed"/><circle cx="37" cy="61" r="9" fill="#2fa865" stroke="#fff" stroke-width="2"/><circle cx="13" cy="37" r="9" fill="#f4c542"/>'],
+ ['SIMMETRIA DI NATALE','COLORA L\'ALTRA METÀ A SPECCHIO','simmetria.html','#b8692f','<path d="M37 8L18 34h8L12 56h25z" fill="#2fa865"/><path d="M37 8l19 26h-8l14 22H37z" fill="#bfe8cf"/><path d="M37 4v66" stroke="#c8233a" stroke-width="4" stroke-dasharray="6 4"/><rect x="32" y="56" width="10" height="10" fill="#7a4a24"/>'],
+ ['TROVA IL DOPPIO','QUALE DISEGNO C\'È IN TUTTE E DUE LE CARTE?','doppio.html','#7b4fc9','<circle cx="22" cy="37" r="17" fill="#fffaf0" stroke="#f4c542" stroke-width="4"/><circle cx="52" cy="37" r="17" fill="#fffaf0" stroke="#f4c542" stroke-width="4"/><path d="M22 26l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#f4c542"/><path d="M52 26l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#f4c542"/>'],
+ ['INDOVINA LO ZOOM','COSA SI NASCONDE DENTRO LA LENTE?','https://claude.ai/artifact/3iXfqPDCoZBhbjjhgJcD2p','#1f6e6e','<circle cx="31" cy="31" r="20" fill="#bfe8ff" stroke="#f4c542" stroke-width="7"/><path d="M45 45l20 20" stroke="#f4c542" stroke-width="10" stroke-linecap="round"/><path d="M31 18l-9 13h5l-7 9h22l-7-9h5z" fill="#2fa865"/>']
+];
+const CODICE='STELLA'; /* codice segreto del gioco 6 */
+const LOCKED=5;let open6=false;try{open6=localStorage.getItem('giochiNataleZoom')==='1'}catch(e){}
+const inner=(t,d,c,ic,i)=>`<span class="ic"><svg viewBox="0 0 74 74">${ic}</svg></span><span><span class="n">${i+1}</span><b>${t}</b><small>${d}</small></span>`;
+const padIc='<span class="pad"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>';
+function render(){document.getElementById('list').innerHTML=G.map(([t,d,u,c,ic],i)=>i===LOCKED&&!open6
+ ?`<button class="g lock" id="g6" style="--c:${c}">${inner(t,'SERVE IL CODICE SEGRETO!',c,ic,i)}${padIc}</button>`
+ :`<a class="g" href="${u}" style="--c:${c}">${inner(t,d,c,ic,i)}</a>`).join('');
+ const b=document.getElementById('g6');if(b)b.onclick=()=>{dlg.hidden=false;err.textContent='';code.value='';code.focus()}}
+const dlg=document.getElementById('dlg'),code=document.getElementById('code'),err=document.getElementById('err');
+render();
+document.getElementById('no').onclick=()=>{dlg.hidden=true};
+document.getElementById('frm').addEventListener('submit',e=>{e.preventDefault();
+ const v=code.value.trim().toUpperCase().replace(/\s+/g,'');
+ if(v===CODICE){open6=true;try{localStorage.setItem('giochiNataleZoom','1')}catch(_){}
+  err.textContent='GIUSTO! IL GIOCO È SBLOCCATO!';
+  document.getElementById('btns').innerHTML=`<a id="open" href="${G[LOCKED][2]}">APRI IL GIOCO</a>`;
+  document.getElementById('open').onclick=()=>{dlg.hidden=true;render()};
+ }else{err.textContent='CODICE SBAGLIATO, RIPROVA!';code.select()}});
+let s='',x=7;const r=()=>(x=(x*16807)%2147483647)/2147483647;
+for(let i=0;i<70;i++)s+=`<circle cx="${(r()*100).toFixed(1)}%" cy="${(r()*100).toFixed(1)}%" r="${(1+r()*3).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.5).toFixed(2)}"/>`;
+document.getElementById('snow').innerHTML=s;
+document.getElementById('fs').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const p=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+}
+</script>
+</body>
+</html>

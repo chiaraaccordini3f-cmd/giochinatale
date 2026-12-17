@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simmetria di Natale</title>
+<meta name="claude:search" content="Gioco di simmetria natalizio per bambini della primaria. Su una griglia è disegnata metà di un'immagine di Natale (albero, pupazzo, regalo, campana, stella, Babbo Natale); il bambino colora i quadretti dell'altra metà a specchio rispetto all'asse e preme Controlla. Livello difficile con disegni casuali e asse orizzontale. Testi in maiuscolo, simboli, schermo intero.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#123d2f;--red:#c8233a;--gold:#f4c542;--ink:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.4 "Baloo 2",system-ui,sans-serif;text-transform:uppercase;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+button{font:inherit;text-transform:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 16px;background:var(--gold);color:#3a2a00;font-weight:800;box-shadow:0 4px 0 #b58c12}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b58c12}
+.btn.alt{background:var(--ink);color:#123d2f;box-shadow:0 4px 0 #b9b2a0}
+.btn.off{background:#2b5c4a;color:var(--ink);box-shadow:0 4px 0 #1b3d30}
+@media(max-width:560px){.btn .t{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);display:flex;align-items:center;gap:10px;padding:8px 14px;box-shadow:0 4px 0 #8e1526}
+header h1{margin:0;font-size:clamp(22px,4.5vw,40px);line-height:1.05;flex:1}
+#top{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:12px}
+.pill{background:#ffffff1c;border-radius:999px;padding:6px 16px;display:flex;align-items:center;gap:8px}
+main{flex:1;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start;padding:6px 12px 20px;overflow:auto}
+#msg{width:100%;text-align:center;font-size:clamp(20px,4vw,30px);margin:0;min-height:1.4em;display:flex;justify-content:center;align-items:center;gap:10px}
+#msg svg{width:1.3em;height:1.3em}
+#grid{display:grid;gap:3px;background:#0b2a20;padding:6px;border-radius:12px;width:min(92vw,calc(100dvh - 280px),560px);aspect-ratio:1;position:relative;touch-action:none}
+.cell{border-radius:4px;background:#fffaf0;position:relative}
+.cell.lock{cursor:default}
+.cell.free{cursor:pointer;background:#fffaf0;box-shadow:inset 0 0 0 2px #f4c54255}
+.cell.bad::after{content:"";position:absolute;inset:18%;background:no-repeat center/contain url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="%23c8233a" stroke-width="4" stroke-linecap="round"/></svg>')}
+#axis{position:absolute;z-index:2;background:var(--red);border-radius:4px;pointer-events:none;box-shadow:0 0 0 2px #fff}
+#side{display:flex;flex-direction:column;gap:10px;width:min(92vw,230px)}
+#pal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.col{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#ffffff14;border:3px solid transparent;font-size:15px}
+.col.on{border-color:var(--gold);background:#ffffff2a}
+.col i{width:28px;height:28px;border-radius:7px;flex:none;border:2px solid #fff8;display:grid;place-items:center}
+@media(max-width:820px){#side{width:min(92vw,560px)}#pal{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#side .btn{width:100%}
+#ok{font-size:22px;min-height:56px}
+</style>
+<header>
+  <h1>SIMMETRIA DI NATALE</h1>
+  <button class="btn" id="fs"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">SCHERMO INTERO</span></button>
+</header>
+<div id="top">
+  <button class="btn" id="m0" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l6 9h-3l4 6H5l4-6H6z"/></svg>IMMAGINI</button>
+  <button class="btn off" id="m1" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6z"/></svg>DISEGNI (DIFFICILE)</button>
+  <div class="pill"><svg class="i" viewBox="0 0 24 24" style="fill:#f4c542;stroke:#f4c542"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>PUNTI <span id="pts">0</span></div>
+</div>
+<main>
+  <p id="msg"></p>
+  <div id="grid"><div id="axis"></div></div>
+  <div id="side">
+    <div id="pal"></div>
+    <button class="btn" id="ok"><svg class="i" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>CONTROLLA</button>
+    <button class="btn alt" id="clr"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>CANCELLA TUTTO</button>
+    <button class="btn alt" id="nx"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>NUOVO</button>
+  </div>
+</main>
+<script>
+{
+let ac;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function unlock(){
+  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}
+  if(unlock.done)return;unlock.done=1;
+  try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+  try{const sr=8000,n=800,buf=new ArrayBuffer(44+n),v=new DataView(buf),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+    w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+    for(let i=0;i<n;i++)v.setUint8(44+i,128);
+    const a=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));a.loop=true;a.setAttribute('playsinline','');const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+}
+document.addEventListener('pointerdown',unlock,true);document.addEventListener('touchend',unlock,true);document.addEventListener('keydown',unlock,true);
+const $=s=>document.querySelector(s);
+const COL={r:['#e63946','ROSSO'],g:['#2fa865','VERDE'],y:['#f4c542','GIALLO'],w:['#ffffff','BIANCO'],k:['#222222','NERO'],b:['#8b5a2b','MARRONE'],s:['#f5c6a5','ROSA'],o:['#f77f00','ARANCIONE'],u:['#2f80ed','BLU'],p:['#f29a8b','ROSA SCURO']};
+const EMPTY='#fffaf0';
+/* metà sinistra (5 colonne): la destra è lo specchio */
+const PICS=[
+ {n:"L'ALBERO",h:["....y","....g","...gg","..grg","...gg","..gyg",".gggg","gggrg","....b","...rr"]},
+ {n:'IL PUPAZZO',h:["...kk","..kkk","...ww","..wkw","...wo","..rrr",".wwww",".wwkw",".wwww","..www"]},
+ {n:'IL REGALO',h:["..r..","...rr",".gggr",".gggr",".rrrr",".gggr",".gggr",".gggr",".gggr","....."]},
+ {n:'LA CAMPANA',h:["....b","...yy","..yyy","..yyy","..yyy",".yyyy",".yyyy","yyyyy","....r","....."]},
+ {n:'LA STELLA',h:["....y","...yy","yyyyy",".yyyy","..yyy",".yyyy",".yy.y","y....","....."]},
+ {n:'BABBO NATALE',h:["....w","..rrr",".rrrr","wwwww",".skss",".sssp",".wwww",".wwww","..www","...ww"]},
+ {n:'LA RENNA',h:["b...b",".b.bb","..bbb","..bkb","...bb","...bb","....r","...rr","....b","....."]},
+ {n:'LA CASETTA',h:["....r","...rr","..rrr",".rrrr","rrrrr",".uubb",".uubb",".bbbb",".bbby",".bbbb"]}
+];
+let mode=0,pi=-1,pts=0,N=10,sol=[],cur=[],free=[],axisV=true,colSel='r',painting=false;
+try{pts=+localStorage.getItem('simmetriaPunti')||0}catch(e){} $('#pts').textContent=pts;
+const ICON={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 2v20" stroke="#ff8a8a" stroke-dasharray="3 2"/><path d="M9 6L3 12l6 6M15 6l6 6-6 6"/></svg>',
+ok:'<svg viewBox="0 0 24 24" fill="none" stroke="#7CFC9A" stroke-width="3.5" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>',
+no:'<svg viewBox="0 0 24 24" fill="none" stroke="#ff8a8a" stroke-width="3.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>'};
+const say=(ic,t)=>$('#msg').innerHTML=(ic?ICON[ic]:'')+'<span>'+t+'</span>';
+function tone(f,d=.2,t=0,type='triangle',v=.2){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const s=ac.currentTime+t,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
+
+function newRound(){
+  sol=[];free=[];
+  if(mode===0){
+    N=10;axisV=true;pi=(pi+1)%PICS.length;const p=PICS[pi];
+    for(let r=0;r<N;r++){const h=(p.h[r]||'.....');const row=(h+[...h].reverse().join('')).split('');sol.push(row.map(ch=>ch==='.'?null:ch))}
+    say('eye','COMPLETA '+p.n+' A SPECCHIO!');
+  }else{
+    N=8;axisV=Math.random()<.5;const cs=['r','g','y','u'];
+    for(let r=0;r<N;r++)sol.push(Array(N).fill(null));
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+      const inHalf=axisV?c<N/2:r<N/2;if(!inHalf)continue;
+      const v=Math.random()<.45?cs[Math.random()*cs.length|0]:null;sol[r][c]=v;
+      if(axisV)sol[r][N-1-c]=v;else sol[N-1-r][c]=v;
+    }
+    say('eye',axisV?'COLORA LA PARTE DESTRA A SPECCHIO':'COLORA LA PARTE SOTTO A SPECCHIO');
+  }
+  cur=sol.map((row,r)=>row.map((v,c)=>{const f=axisV?c>=N/2:r>=N/2;return f?null:v}));
+  free=sol.map((row,r)=>row.map((v,c)=>axisV?c>=N/2:r>=N/2));
+  draw();palette();
+}
+function palette(){
+  const used=[...new Set(sol.flat().filter(Boolean))];if(!used.includes(colSel))colSel=used[0];
+  $('#pal').innerHTML=used.map(k=>`<button class="col${k===colSel?' on':''}" data-k="${k}" aria-pressed="${k===colSel}"><i style="background:${COL[k][0]}"></i>${COL[k][1]}</button>`).join('')+
+  `<button class="col${colSel==='x'?' on':''}" data-k="x" aria-pressed="${colSel==='x'}"><i style="background:${EMPTY}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#c8233a" stroke-width="2.5" stroke-linecap="round"><path d="M7 21h10M5 15l9-9 5 5-6 6H8z"/></svg></i>GOMMA</button>`;
+}
+function draw(){
+  const g=$('#grid');g.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;
+  g.querySelectorAll('.cell').forEach(e=>e.remove());
+  const frag=document.createDocumentFragment();
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const d=document.createElement('div');d.className='cell '+(free[r][c]?'free':'lock');d.dataset.r=r;d.dataset.c=c;d.style.background=cur[r][c]?COL[cur[r][c]][0]:EMPTY;frag.appendChild(d)}
+  g.appendChild(frag);placeAxis();
+}
+function placeAxis(){
+  const ax=$('#axis'),pad=6;
+  if(axisV)Object.assign(ax.style,{left:'calc(50% - 3px)',top:pad-4+'px',width:'6px',height:`calc(100% - ${2*pad-8}px)`});
+  else Object.assign(ax.style,{top:'calc(50% - 3px)',left:pad-4+'px',height:'6px',width:`calc(100% - ${2*pad-8}px)`});
+}
+function paint(el){
+  if(!el||!el.classList.contains('free'))return;const r=+el.dataset.r,c=+el.dataset.c;
+  const v=colSel==='x'?null:colSel;if(cur[r][c]===v)return;
+  cur[r][c]=v;el.style.background=v?COL[v][0]:EMPTY;el.classList.remove('bad');tone(600+c*20,.06,0,'sine',.06);
+}
+const g=$('#grid');
+g.addEventListener('pointerdown',e=>{painting=true;try{g.setPointerCapture(e.pointerId)}catch(_){}paint(e.target.closest('.cell'));e.preventDefault()});
+g.addEventListener('pointermove',e=>{if(!painting)return;const el=document.elementFromPoint(e.clientX,e.clientY);paint(el&&el.closest('.cell'))});
+['pointerup','pointercancel'].forEach(t=>g.addEventListener(t,()=>painting=false));
+$('#pal').onclick=e=>{const b=e.target.closest('.col');if(!b)return;colSel=b.dataset.k;palette()};
+$('#ok').onclick=()=>{
+  let bad=0;g.querySelectorAll('.cell.free').forEach(el=>{const r=+el.dataset.r,c=+el.dataset.c,w=cur[r][c]!==sol[r][c];el.classList.toggle('bad',w);bad+=w});
+  if(!bad){pts++;$('#pts').textContent=pts;try{localStorage.setItem('simmetriaPunti',pts)}catch(e){}
+    say('ok','GIUSTO! BRAVISSIMO!');[523,659,784,1046].forEach((f,i)=>tone(f,.25,i*.12));setTimeout(newRound,2200)}
+  else{say('no','NON ANCORA: GUARDA LE X E RIPROVA');tone(160,.4,0,'sawtooth',.12)}
+};
+$('#clr').onclick=()=>{cur=cur.map((row,r)=>row.map((v,c)=>free[r][c]?null:v));draw()};
+$('#nx').onclick=newRound;
+const setMode=m=>{mode=m;pi=-1;['#m0','#m1'].forEach((s,i)=>{$(s).classList.toggle('off',i!==m);$(s).setAttribute('aria-pressed',i===m)});newRound()};
+$('#m0').onclick=()=>setMode(0);$('#m1').onclick=()=>setMode(1);
+$('#fs').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}}catch(e){}};
+newRound();
+}
+</script>
+</body>
+</html>

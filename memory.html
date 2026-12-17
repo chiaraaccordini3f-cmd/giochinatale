@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory di Natale</title>
+<meta name="claude:search" content="Gioco memory natalizio per bambini della primaria: si girano le carte a due a due per trovare le coppie. Modalità immagine-immagine oppure immagine-parola per esercitare la lettura, con 6, 8 o 12 coppie e voce che legge la parola. Carte con disegni di albero, stella, campana, regalo, pupazzo e altri. Testi in maiuscolo, schermo intero.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#123d2f;--red:#c8233a;--gold:#f4c542;--ink:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 50% 20%,#1d5a45,#0f3326 75%);color:var(--ink);font:700 17px/1.4 "Baloo 2",system-ui,sans-serif;text-transform:uppercase;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+button{font:inherit;text-transform:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 16px;background:var(--gold);color:#3a2a00;font-weight:800;box-shadow:0 4px 0 #b58c12}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b58c12}
+.btn.alt{background:var(--ink);color:#123d2f;box-shadow:0 4px 0 #b9b2a0}
+.btn.off{background:#2b5c4a;color:var(--ink);box-shadow:0 4px 0 #1b3d30}
+@media(max-width:560px){.btn .t{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);display:flex;align-items:center;gap:10px;padding:8px 14px;box-shadow:0 4px 0 #8e1526}
+header h1{margin:0;font-size:clamp(22px,4.5vw,40px);line-height:1.05;flex:1}
+#opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px 12px 4px}
+#opts .grp{display:flex;gap:6px;background:#0b2a20;padding:5px;border-radius:18px}
+#stat{display:flex;gap:10px;justify-content:center;padding:6px}
+.pill{background:#ffffff1c;border-radius:999px;padding:4px 16px;display:flex;align-items:center;gap:8px}
+main{flex:1;display:grid;place-items:center;padding:8px 12px 18px}
+#deck{display:grid;gap:clamp(6px,1.5vw,14px);width:100%;max-width:900px}
+.card{aspect-ratio:3/4;perspective:800px;background:none;padding:0;border-radius:14px;min-height:0}
+.in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.card.up .in,.card.ok .in{transform:rotateY(180deg)}
+.f{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6%}
+.back{background:var(--red);border:4px solid var(--gold);box-shadow:0 5px 0 #0b2a20}
+.back svg{width:55%}
+.front{background:var(--ink);color:#123d2f;transform:rotateY(180deg);border:4px solid #fff;box-shadow:0 5px 0 #0b2a20}
+.front svg{width:78%;flex:1;min-height:0}
+.front b{font-size:clamp(11px,2.1vw,19px);line-height:1.05;text-align:center}
+.front.word b{font-size:clamp(14px,3vw,30px)}
+.card.ok .front{border-color:#2fa865;background:#e4f8ec}
+@media(prefers-reduced-motion:reduce){.in{transition:none}}
+#win{position:fixed;inset:0;background:#0b2a20e6;display:grid;place-items:center;z-index:50;padding:16px}
+#win[hidden]{display:none}
+.box{background:var(--red);border:6px solid var(--gold);border-radius:24px;padding:24px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 0 #8e1526}
+.box h3{font-size:clamp(32px,7vw,48px);margin:0;line-height:1.05}
+.box p{font-size:19px;margin:6px 0 16px}
+.box .stars svg{width:50px;height:50px}
+</style>
+<header>
+  <h1>MEMORY DI NATALE</h1>
+  <button class="btn" id="voice" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="t">VOCE</span></button>
+  <button class="btn" id="fs"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">SCHERMO INTERO</span></button>
+</header>
+<div id="opts">
+  <div class="grp" id="modes">
+    <button class="btn" data-m="0"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/><circle cx="7" cy="12" r="2"/><circle cx="17" cy="12" r="2"/></svg>IMMAGINE + IMMAGINE</button>
+    <button class="btn off" data-m="1"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/><circle cx="7" cy="12" r="2"/><path d="M15 10h4M15 13h4M15 16h3"/></svg>IMMAGINE + PAROLA</button>
+  </div>
+  <div class="grp" id="sizes">
+    <button class="btn" data-n="6">6 COPPIE</button>
+    <button class="btn off" data-n="8">8 COPPIE</button>
+    <button class="btn off" data-n="12">12 COPPIE</button>
+  </div>
+</div>
+<div id="stat">
+  <div class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>COPPIE <span id="pr">0 / 6</span></div>
+  <div class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M9 11V4a1.5 1.5 0 0 1 3 0v6M12 10V3a1.5 1.5 0 0 1 3 0v7M15 10V5a1.5 1.5 0 0 1 3 0v8c0 5-3 8-7 8-3 0-4-1-6-4l-3-5a1.5 1.5 0 0 1 2.5-1.5L9 14"/></svg>MOSSE <span id="mv">0</span></div>
+  <button class="btn alt" id="new"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg><span class="t">NUOVA PARTITA</span></button>
+</div>
+<main><div id="deck"></div></main>
+<div id="win" hidden><div class="box"><div class="stars"></div><h3>BRAVISSIMO!</h3><p id="wt"></p><button class="btn alt" id="again"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>GIOCA ANCORA</button></div></div>
+<script>
+{
+let ac;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function unlock(){
+  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}
+  if(unlock.done)return;unlock.done=1;
+  try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+  try{const sr=8000,n=800,buf=new ArrayBuffer(44+n),v=new DataView(buf),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+    w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+    for(let i=0;i<n;i++)v.setUint8(44+i,128);
+    const a=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));a.loop=true;a.setAttribute('playsinline','');const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+}
+document.addEventListener('pointerdown',unlock,true);document.addEventListener('touchend',unlock,true);document.addEventListener('keydown',unlock,true);
+const $=s=>document.querySelector(s);
+const S=b=>`<svg viewBox="0 0 100 100">${b}</svg>`;
+const ITEMS=[
+ ['ALBERO','<path d="M50 8L22 44h12L14 72h72L66 44h12Z" fill="#1f8a4c"/><rect x="43" y="72" width="14" height="16" fill="#7a4a24"/><circle cx="40" cy="40" r="5" fill="#e63946"/><circle cx="60" cy="56" r="5" fill="#f4c542"/><circle cx="38" cy="62" r="5" fill="#2f80ed"/>'],
+ ['STELLA','<path d="M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 37l30-3z" fill="#f4c542" stroke="#c99a10" stroke-width="3"/>'],
+ ['CAMPANA','<path d="M50 14c-18 0-26 14-26 32v18l-8 10h68l-8-10V46c0-18-8-32-26-32z" fill="#f4c542" stroke="#c99a10" stroke-width="3"/><circle cx="50" cy="82" r="8" fill="#c99a10"/><path d="M38 10q12 10 24 0" stroke="#e63946" stroke-width="6" fill="none"/>'],
+ ['REGALO','<rect x="14" y="40" width="72" height="50" fill="#e63946"/><rect x="10" y="30" width="80" height="14" fill="#ff5c6c"/><rect x="44" y="30" width="12" height="60" fill="#f4c542"/><ellipse cx="38" cy="22" rx="12" ry="8" fill="#f4c542"/><ellipse cx="62" cy="22" rx="12" ry="8" fill="#f4c542"/>'],
+ ['PUPAZZO','<circle cx="50" cy="70" r="24" fill="#fff" stroke="#9cc" stroke-width="3"/><circle cx="50" cy="36" r="17" fill="#fff" stroke="#9cc" stroke-width="3"/><rect x="36" y="6" width="28" height="16" fill="#222"/><rect x="30" y="20" width="40" height="5" fill="#222"/><circle cx="44" cy="33" r="2.5" fill="#222"/><circle cx="56" cy="33" r="2.5" fill="#222"/><path d="M50 38l12 3-12 2z" fill="#f77f00"/><rect x="34" y="50" width="32" height="7" rx="3" fill="#e63946"/>'],
+ ['CANDELA','<rect x="36" y="40" width="28" height="52" rx="4" fill="#e63946"/><path d="M50 8c10 12 8 24 0 26-8-2-10-14 0-26z" fill="#ff9f1c"/><path d="M50 18c4 6 3 12 0 13-3-1-4-7 0-13z" fill="#fff3a6"/><rect x="48.5" y="32" width="3" height="8" fill="#333"/>'],
+ ['PALLINA','<rect x="43" y="8" width="14" height="10" fill="#bbb"/><circle cx="50" cy="56" r="36" fill="#2f80ed"/><path d="M16 50q34 14 68 0M18 66q32 12 64 0" stroke="#f4c542" stroke-width="5" fill="none"/><ellipse cx="36" cy="40" rx="8" ry="5" fill="#fff" opacity=".6"/>'],
+ ['CALZA','<path d="M34 10h34v46l12 14c6 8 2 20-10 20H40c-10 0-12-12-6-18z" fill="#e63946"/><rect x="30" y="8" width="42" height="16" rx="4" fill="#fff"/><circle cx="50" cy="50" r="4" fill="#f4c542"/>'],
+ ['BASTONCINO','<path d="M38 92V34a14 14 0 0 1 28 0v6" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M38 92V34a14 14 0 0 1 28 0v6" stroke="#e63946" stroke-width="13" fill="none" stroke-dasharray="7 7" stroke-linecap="butt"/>'],
+ ['FIOCCO DI NEVE','<g stroke="#2f80ed" stroke-width="6" stroke-linecap="round"><path d="M50 8v84M14 29l72 42M14 71l72-42"/><path d="M50 22l-8-8M50 22l8-8M50 78l-8 8M50 78l8 8M26 36l-11 3M26 36l-3-11M74 64l11-3M74 64l3 11M26 64l-3 11M26 64l-11-3M74 36l3-11M74 36l11 3"/></g>'],
+ ['CAPPELLO','<path d="M18 74C22 40 44 18 68 20c10 2 16 14 18 30L74 54c-2-10-6-16-12-16L80 74z" fill="#e63946"/><circle cx="84" cy="56" r="9" fill="#fff"/><rect x="12" y="70" width="76" height="16" rx="8" fill="#fff"/>'],
+ ['BISCOTTO','<g fill="#b8692f"><circle cx="50" cy="24" r="15"/><rect x="34" y="36" width="32" height="34" rx="12"/><rect x="14" y="40" width="30" height="13" rx="6.5"/><rect x="56" y="40" width="30" height="13" rx="6.5"/><rect x="34" y="62" width="14" height="30" rx="7"/><rect x="52" y="62" width="14" height="30" rx="7"/></g><circle cx="45" cy="21" r="2.5" fill="#fff"/><circle cx="55" cy="21" r="2.5" fill="#fff"/><path d="M44 29q6 5 12 0" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="50" cy="46" r="3.5" fill="#e63946"/><circle cx="50" cy="58" r="3.5" fill="#2fa865"/>']
+];
+const BACK=S('<path d="M50 6l11 26 28 2-21 18 7 28-25-15-25 15 7-28L11 34l28-2z" fill="#f4c542"/>');
+let mode=0,pairs=6,open=[],lock=false,found=0,moves=0,voice=true;
+function tone(f,d=.15,t=0,type='triangle',v=.18){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const s=ac.currentTime+t,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
+function speak(w){if(!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w.toLowerCase());u.lang='it-IT';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function cols(){const w=innerWidth,n=pairs*2;if(n===12)return w<600?3:6;if(n===16)return 4;return w<600?4:6}
+function newGame(){
+  $('#win').hidden=true;open=[];lock=false;found=0;moves=0;upd();
+  const pick=[...ITEMS].sort(()=>Math.random()-.5).slice(0,pairs);
+  let cards=[];pick.forEach((it,k)=>{cards.push({k,it,w:false});cards.push({k,it,w:mode===1})});
+  cards.sort(()=>Math.random()-.5);
+  const d=$('#deck');d.style.gridTemplateColumns=`repeat(${cols()},minmax(0,1fr))`;
+  d.style.maxWidth=pairs===12?'900px':pairs===8?'560px':'780px';
+  d.innerHTML=cards.map((c,i)=>`<button class="card" data-i="${i}" data-k="${c.k}" data-w="${c.it[0]}" aria-label="CARTA COPERTA"><div class="in"><div class="f back">${BACK}</div><div class="f front${c.w?' word':''}">${c.w?'<b>'+c.it[0]+'</b>':S(c.it[1])+(mode===0?'<b>'+c.it[0]+'</b>':'')}</div></div></button>`).join('');
+}
+function upd(){$('#pr').textContent=found+' / '+pairs;$('#mv').textContent=moves}
+$('#deck').onclick=e=>{
+  const c=e.target.closest('.card');if(!c||lock||c.classList.contains('up')||c.classList.contains('ok'))return;
+  c.classList.add('up');c.setAttribute('aria-label',c.dataset.w);open.push(c);tone(660,.08,0,'sine',.1);speak(c.dataset.w);
+  if(open.length<2)return;
+  moves++;upd();const [a,b]=open;open=[];
+  if(a.dataset.k===b.dataset.k){
+    setTimeout(()=>{a.classList.add('ok');b.classList.add('ok');found++;upd();tone(784,.12);tone(1046,.2,.09);
+      if(found===pairs)setTimeout(win,600)},450);
+  }else{lock=true;setTimeout(()=>{a.classList.remove('up');b.classList.remove('up');a.setAttribute('aria-label','CARTA COPERTA');b.setAttribute('aria-label','CARTA COPERTA');lock=false},1100)}
+};
+function win(){
+  const st=moves<=pairs*1.5?3:moves<=pairs*2.2?2:1;
+  $('.stars').innerHTML=[1,2,3].map(i=>`<svg viewBox="0 0 100 100"><path d="M50 6l11 26 28 2-21 18 7 28-25-15-25 15 7-28L11 34l28-2z" fill="${i<=st?'#f4c542':'#ffffff44'}"/></svg>`).join('');
+  $('#wt').textContent='HAI TROVATO TUTTE LE '+pairs+' COPPIE IN '+moves+' MOSSE';
+  $('#win').hidden=false;[523,659,784,1046,1318].forEach((f,i)=>tone(f,.25,i*.12));
+}
+const seg=(id,attr,set)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>{x.classList.toggle('off',x!==b);x.setAttribute('aria-pressed',x===b)});set(+b.dataset[attr]);newGame()};
+seg('#modes','m',v=>mode=v);seg('#sizes','n',v=>pairs=v);
+$('#new').onclick=newGame;$('#again').onclick=newGame;
+$('#voice').onclick=()=>{voice=!voice;$('#voice').classList.toggle('off',!voice);$('#wave').style.display=voice?'':'none';$('#voice').setAttribute('aria-pressed',voice)};
+$('#fs').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}}catch(e){}};
+addEventListener('resize',()=>{$('#deck').style.gridTemplateColumns=`repeat(${cols()},minmax(0,1fr))`});
+newGame();
+}
+</script>
+</body>
+</html>

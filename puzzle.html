@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puzzle di Natale</title>
+<meta name="claude:search" content="Gioco di puzzle natalizi per bambini della scuola primaria. Si sceglie una di otto immagini di Natale e il numero di pezzi (9, 16 o 25), poi si trascinano i tasselli a incastro sulla tavola fino a completare il disegno. Grafica colorata rosso, verde e oro, testi in maiuscolo con simboli, pulsante schermo intero. Simile ai jigsaw online per bambini.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#123d2f;--deep:#0b2a20;--red:#c8233a;--gold:#f4c542;--ink:#fffaf0;--card:#1b5240}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.4 "Baloo 2",system-ui,sans-serif;text-transform:uppercase;overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+button{font:inherit;text-transform:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);display:flex;align-items:center;gap:12px;padding:8px 14px;box-shadow:0 4px 0 #8e1526;position:relative;z-index:5}
+header h1{margin:0;font-size:clamp(24px,4.5vw,40px);line-height:1.05;font-weight:800;flex:1;display:flex;align-items:center;gap:10px}
+header h1 svg{width:1.2em;height:1.2em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 16px;background:var(--gold);color:#3a2a00;font-weight:800;box-shadow:0 4px 0 #b58c12}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b58c12}
+.btn.alt{background:var(--ink);color:#123d2f;box-shadow:0 4px 0 #b9b2a0}
+.btn.off{background:#3c6a5a;color:var(--ink);box-shadow:0 4px 0 #234638}
+@media(max-width:560px){.btn .t{display:none}}
+</style>
+<header>
+  <h1><svg viewBox="0 0 40 40"><path d="M6 6h12v5a3 3 0 1 0 0 0v1h0v6h-5a3 3 0 1 1 0 0H6z" fill="#f4c542"/><path d="M22 6h12v12h-5a3 3 0 1 0 0 0h-1v0h-6v-5a3 3 0 1 1 0 0z" fill="#fff"/><path d="M6 22h6v-1a3 3 0 1 1 0 0v1h6v12H6z" fill="#fff"/><path d="M22 22h12v12H22z" fill="#2fa865"/></svg>PUZZLE DI NATALE</h1>
+  <button class="btn" id="fs" aria-label="SCHERMO INTERO"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">SCHERMO INTERO</span></button>
+</header>
+
+<style>
+#menu{flex:1;overflow-y:auto;padding:18px 16px 40px}
+.wrap{max-width:1100px;margin:0 auto}
+h2{font-size:clamp(20px,3vw,28px);margin:6px 0 12px;display:flex;align-items:center;gap:10px}
+h2 b{background:var(--gold);color:#3a2a00;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;flex:none}
+#imgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:700px){#imgs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--card);padding:8px;display:flex;flex-direction:column;gap:6px;border:4px solid transparent;position:relative;box-shadow:0 5px 0 var(--deep)}
+.card svg{width:100%;aspect-ratio:1;border-radius:10px;display:block}
+.card span{font-size:16px;font-weight:800}
+.card.on{border-color:var(--gold);background:#24684f}
+.card .ok{position:absolute;top:2px;right:2px;width:40px;height:40px}
+#sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.size{background:var(--card);padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;border:4px solid transparent;box-shadow:0 5px 0 var(--deep)}
+.size.on{border-color:var(--gold);background:#24684f}
+.size svg{width:64px;height:64px}
+.size strong{font-size:30px;line-height:1}
+.size small{font-size:15px}
+#go{margin:26px auto 0;display:flex;font-size:28px;padding:10px 40px;min-height:64px}
+#go svg{width:36px;height:36px;fill:currentColor;stroke:none}
+</style>
+<main id="menu">
+  <div class="wrap">
+    <h2><b>1</b>SCEGLI L'IMMAGINE</h2>
+    <div id="imgs"></div>
+    <h2 style="margin-top:26px"><b>2</b>QUANTI PEZZI?</h2>
+    <div id="sizes">
+      <button class="size on" data-n="3" aria-pressed="true"><svg viewBox="0 0 64 64"></svg><strong>9</strong><small>FACILE</small></button>
+      <button class="size" data-n="4" aria-pressed="false"><svg viewBox="0 0 64 64"></svg><strong>16</strong><small>MEDIO</small></button>
+      <button class="size" data-n="5" aria-pressed="false"><svg viewBox="0 0 64 64"></svg><strong>25</strong><small>DIFFICILE</small></button>
+    </div>
+    <button class="btn" id="go"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>GIOCA!</button>
+  </div>
+</main>
+
+<style>
+#game{flex:1;display:flex;flex-direction:column;min-height:0}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;background:var(--deep)}
+#bar .who{display:flex;align-items:center;gap:8px;font-weight:800;flex:1}
+#bar .who svg{width:44px;height:44px;border-radius:8px}
+.pill{background:#24684f;border-radius:999px;padding:4px 14px;font-weight:800;display:flex;align-items:center;gap:6px}
+#play{flex:1;position:relative;overflow:hidden;touch-action:none;background:radial-gradient(circle at 30% 20%,#1d5a45,#123d2f 70%)}
+#board{position:absolute;background:#0b2a20;border:4px dashed #f4c54288;border-radius:6px;box-sizing:content-box;transform:translate(-4px,-4px)}
+#board img{width:100%;height:100%;display:block;opacity:.25;transition:opacity .3s}
+#board.nog img{opacity:0}
+.pc{position:absolute;left:0;top:0;filter:drop-shadow(0 3px 3px #0008);will-change:transform}
+.pc.lift{filter:drop-shadow(0 10px 10px #000a)}
+.pc.done{filter:none;z-index:1!important}
+</style>
+<section id="game" hidden>
+  <div id="bar">
+    <button class="btn alt" id="home" aria-label="MENU"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 10v10h12V10"/></svg><span class="t">MENU</span></button>
+    <div class="who" id="who"></div>
+    <div class="pill" aria-label="PEZZI"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 13h7v7h-7z"/></svg><span id="cnt">0 / 9</span></div>
+    <div class="pill" aria-label="TEMPO"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg><span id="time">0:00</span></div>
+    <button class="btn" id="help" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="t">AIUTO</span></button>
+    <button class="btn" id="mix"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span class="t">MESCOLA</span></button>
+    <button class="btn" id="snd" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="t">SUONO</span></button>
+  </div>
+  <div id="play"><div id="board"><img alt=""></div></div>
+</section>
+
+<style>
+#win{position:fixed;inset:0;background:#0b2a20e6;display:grid;place-items:center;z-index:50;padding:16px}
+#win[hidden]{display:none}
+.box{background:var(--red);border:6px solid var(--gold);border-radius:24px;padding:20px;max-width:440px;width:100%;text-align:center;box-shadow:0 10px 0 #8e1526}
+.box svg.pic{width:min(240px,55vw);border-radius:14px;border:4px solid var(--ink)}
+.box h3{font-size:clamp(32px,7vw,48px);margin:6px 0 0;line-height:1.05}
+.box p{margin:4px 0 14px;font-size:19px}
+.stars{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.stars svg{width:44px;height:44px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.acts .btn{flex:1 1 120px}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:60}
+</style>
+<div id="win" hidden>
+  <div class="box">
+    <div id="winpic"></div>
+    <div class="stars"></div>
+    <h3>BRAVISSIMO!</h3>
+    <p id="wintxt"></p>
+    <div class="acts">
+      <button class="btn alt" id="again"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>ANCORA</button>
+      <button class="btn" id="next"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>PROSSIMO</button>
+      <button class="btn alt" id="back"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 10v10h12V10"/></svg>MENU</button>
+    </div>
+  </div>
+</div>
+<canvas id="conf"></canvas>
+
+<script>
+{
+let ac;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function unlock(){
+  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}
+  if(unlock.done)return;unlock.done=1;
+  try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+  try{const sr=8000,n=800,buf=new ArrayBuffer(44+n),v=new DataView(buf),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+    w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+    for(let i=0;i<n;i++)v.setUint8(44+i,128);
+    const a=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));a.loop=true;a.setAttribute('playsinline','');const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+}
+document.addEventListener('pointerdown',unlock,true);document.addEventListener('touchend',unlock,true);document.addEventListener('keydown',unlock,true);
+/* ---------- IMMAGINI ---------- */
+let rs=1;const rnd=()=>{rs=(rs*16807)%2147483647;return (rs-1)/2147483646};
+const snow=(n,s,c='#fff',y0=0,y1=600,m=5)=>{rs=s;let o='';for(let i=0;i<n;i++)o+=`<circle cx="${(rnd()*600)|0}" cy="${(y0+rnd()*(y1-y0))|0}" r="${(1.5+rnd()*m).toFixed(1)}" fill="${c}" opacity="${(.5+rnd()*.5).toFixed(2)}"/>`;return o};
+const star=(cx,cy,R,r,f)=>{let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,d=i%2?r:R;p.push((cx+d*Math.cos(a)).toFixed(1)+','+(cy+d*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(' ')}" fill="${f}"/>`};
+const W=b=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">${b}</svg>`;
+const IMGS=[
+{name:"L'ALBERO",svg:W(`<rect width="600" height="600" fill="#14275c"/>${snow(70,3,'#fff',0,460,4)}<circle cx="510" cy="90" r="46" fill="#fff6c9"/><circle cx="530" cy="78" r="40" fill="#14275c"/><path d="M0 470Q150 430 300 462T600 450V600H0Z" fill="#eaf4ff"/><rect x="272" y="440" width="56" height="70" fill="#7a4a24"/><path d="M300 110L170 270H230L130 380H200L100 470H500L400 380H470L370 270H430Z" fill="#1f8a4c"/><path d="M300 110L235 190 300 175Z M300 110L370 270H300Z" fill="#2aa35e" opacity=".6"/><path d="M200 292Q300 335 400 292M150 405Q300 460 450 405" stroke="#f4c542" stroke-width="9" fill="none"/>${[[250,230,'#e63946'],[350,250,'#4cc9f0'],[215,340,'#f4c542'],[300,320,'#e63946'],[390,350,'#f78fb3'],[170,440,'#4cc9f0'],[260,440,'#f78fb3'],[340,450,'#f4c542'],[430,440,'#e63946']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="17" fill="${c}"/><circle cx="${x-5}" cy="${y-6}" r="5" fill="#fff" opacity=".7"/>`).join('')}${star(300,100,52,22,'#f4c542')}<rect x="110" y="490" width="110" height="80" fill="#e63946"/><rect x="155" y="490" width="20" height="80" fill="#f4c542"/><rect x="390" y="500" width="100" height="70" fill="#7b5cd6"/><rect x="430" y="500" width="20" height="70" fill="#fff"/><rect x="240" y="520" width="80" height="55" fill="#2fa8d8"/><rect x="272" y="520" width="16" height="55" fill="#f4c542"/>`)},
+{name:"IL PUPAZZO DI NEVE",svg:W(`<rect width="600" height="600" fill="#8fd3ff"/><circle cx="90" cy="90" r="50" fill="#fff3a6"/><path d="M0 440Q160 380 320 430T600 410V600H0Z" fill="#fff"/><path d="M0 500Q200 470 600 520V600H0Z" fill="#dceeff"/><path d="M215 300L120 220M120 220L95 200M120 220L100 240M385 300L480 215M480 215L505 195M480 215L500 238" stroke="#6b3d1e" stroke-width="10" stroke-linecap="round"/><circle cx="300" cy="455" r="115" fill="#fff" stroke="#cfe6f7" stroke-width="6"/><circle cx="300" cy="305" r="85" fill="#fff" stroke="#cfe6f7" stroke-width="6"/><circle cx="300" cy="180" r="64" fill="#fff" stroke="#cfe6f7" stroke-width="6"/><rect x="226" y="222" width="148" height="34" rx="14" fill="#e63946"/><rect x="320" y="240" width="34" height="90" rx="10" fill="#c1121f"/><rect x="248" y="60" width="104" height="80" fill="#222"/><rect x="220" y="132" width="160" height="18" rx="6" fill="#222"/><rect x="248" y="112" width="104" height="18" fill="#2fa865"/><circle cx="278" cy="170" r="9" fill="#222"/><circle cx="322" cy="170" r="9" fill="#222"/><path d="M300 185L365 200 300 202Z" fill="#f77f00"/>${[[275,205],[288,211],[302,213],[316,210]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#222"/>`).join('')}<circle cx="300" cy="290" r="10" fill="#222"/><circle cx="300" cy="330" r="10" fill="#222"/><circle cx="300" cy="420" r="12" fill="#222"/><circle cx="300" cy="470" r="12" fill="#222"/>${snow(80,7,'#fff',0,600,5)}`)},
+{name:"I REGALI",svg:W(`<rect width="600" height="600" fill="#c8233a"/>${snow(60,11,'#ff8fa3',0,600,8)}<rect x="0" y="520" width="600" height="80" fill="#8e1526"/><rect x="60" y="320" width="220" height="210" fill="#2fa865"/><rect x="48" y="290" width="244" height="44" fill="#38c172"/><rect x="155" y="290" width="30" height="240" fill="#f4c542"/><rect x="320" y="240" width="220" height="290" fill="#2f6fd8"/><rect x="308" y="210" width="244" height="44" fill="#4b8bf5"/><rect x="415" y="210" width="30" height="320" fill="#fff"/><rect x="308" y="370" width="244" height="26" fill="#fff"/><rect x="95" y="160" width="150" height="130" fill="#f4c542"/><rect x="85" y="140" width="170" height="32" fill="#ffd95e"/><rect x="160" y="140" width="22" height="150" fill="#c8233a"/><ellipse cx="148" cy="122" rx="30" ry="20" fill="#c8233a"/><ellipse cx="194" cy="122" rx="30" ry="20" fill="#c8233a"/><circle cx="171" cy="132" r="12" fill="#8e1526"/><ellipse cx="400" cy="190" rx="38" ry="24" fill="#fff"/><ellipse cx="460" cy="190" rx="38" ry="24" fill="#fff"/><circle cx="430" cy="204" r="14" fill="#e6e6e6"/>${star(520,90,40,17,'#f4c542')}${star(70,80,28,12,'#fff')}`)},
+{name:"LA RENNA",svg:W(`<rect width="600" height="600" fill="#2e7d4f"/>${snow(60,21,'#fff',0,600,4)}<path d="M235 175C200 120 170 90 120 60M180 110L140 120M160 90L170 40M365 175C400 120 430 90 480 60M420 110L460 120M440 90L430 40" stroke="#6b3d1e" stroke-width="22" stroke-linecap="round" fill="none"/><ellipse cx="175" cy="230" rx="62" ry="30" fill="#9b6235" transform="rotate(-25 175 230)"/><ellipse cx="425" cy="230" rx="62" ry="30" fill="#9b6235" transform="rotate(25 425 230)"/><ellipse cx="300" cy="330" rx="140" ry="170" fill="#9b6235"/><ellipse cx="300" cy="440" rx="98" ry="74" fill="#d7a77a"/><circle cx="245" cy="290" r="26" fill="#fff"/><circle cx="355" cy="290" r="26" fill="#fff"/><circle cx="250" cy="295" r="14" fill="#222"/><circle cx="350" cy="295" r="14" fill="#222"/><circle cx="246" cy="289" r="5" fill="#fff"/><circle cx="346" cy="289" r="5" fill="#fff"/><circle cx="210" cy="370" r="18" fill="#e88" opacity=".6"/><circle cx="390" cy="370" r="18" fill="#e88" opacity=".6"/><circle cx="300" cy="392" r="40" fill="#e0262f"/><circle cx="288" cy="378" r="12" fill="#ff8a8a"/><path d="M260 465Q300 495 340 465" stroke="#5a3418" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M170 500Q300 560 430 500L440 540Q300 600 160 540Z" fill="#f4c542"/>`)},
+{name:"L'OMINO DI PAN DI ZENZERO",svg:W(`<rect width="600" height="600" fill="#5ec2b7"/>${[0,1,2,3,4,5].map(i=>`<rect x="${i*110-20}" y="0" width="50" height="600" fill="#7fd6cc"/>`).join('')}<g fill="#b8692f"><circle cx="300" cy="150" r="85"/><rect x="200" y="215" width="200" height="220" rx="60"/><rect x="90" y="240" width="160" height="70" rx="35" transform="rotate(-20 170 275)"/><rect x="350" y="240" width="160" height="70" rx="35" transform="rotate(20 430 275)"/><rect x="190" y="380" width="90" height="190" rx="45" transform="rotate(12 235 475)"/><rect x="320" y="380" width="90" height="190" rx="45" transform="rotate(-12 365 475)"/></g><g stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"><path d="M110 270l12-14 12 14 12-14M454 256l12 14 12-14 12 14M205 530l12-12 12 12 12-12M340 518l12 12 12-12 12 12"/><path d="M262 180Q300 215 338 180"/></g><circle cx="268" cy="135" r="13" fill="#fff"/><circle cx="332" cy="135" r="13" fill="#fff"/><circle cx="268" cy="137" r="7" fill="#222"/><circle cx="332" cy="137" r="7" fill="#222"/><circle cx="300" cy="270" r="16" fill="#e63946"/><circle cx="300" cy="320" r="16" fill="#2fa865"/><circle cx="300" cy="370" r="16" fill="#f4c542"/><path d="M250 228h100l-15 20h-70z" fill="#e63946"/>${snow(30,31,'#fff',0,600,4)}`)},
+{name:"BABBO NATALE",svg:W(`<rect width="600" height="600" fill="#1f6e43"/>${snow(70,41,'#fff',0,600,5)}<path d="M150 250C160 110 300 60 420 120C470 145 500 200 520 280L480 300C470 240 450 200 420 190L420 250Z" fill="#c8233a"/><circle cx="510" cy="300" r="36" fill="#fff"/><circle cx="300" cy="300" r="125" fill="#f5c6a5"/><path d="M165 300C160 460 230 560 300 570C370 560 440 460 435 300C410 380 380 400 300 400C220 400 190 380 165 300Z" fill="#fff"/><path d="M300 380C260 360 220 380 205 400C240 410 280 400 300 390C320 400 360 410 395 400C380 380 340 360 300 380Z" fill="#eee"/><circle cx="300" cy="345" r="26" fill="#f29a8b"/><circle cx="255" cy="300" r="13" fill="#222"/><circle cx="345" cy="300" r="13" fill="#222"/><circle cx="251" cy="295" r="4" fill="#fff"/><circle cx="341" cy="295" r="4" fill="#fff"/><path d="M230 270q25-15 50 0M320 270q25-15 50 0" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="215" cy="345" r="20" fill="#f29a8b" opacity=".7"/><circle cx="385" cy="345" r="20" fill="#f29a8b" opacity=".7"/><rect x="140" y="215" width="320" height="60" rx="30" fill="#fff"/><path d="M270 450Q300 470 330 450" stroke="#c8233a" stroke-width="8" fill="none" stroke-linecap="round"/>`)},
+{name:"LA CASETTA SOTTO LA NEVE",svg:W(`<rect width="600" height="600" fill="#0d1a3d"/>${snow(40,51,'#fff6c9',0,300,3)}<circle cx="480" cy="100" r="50" fill="#fff6c9"/><circle cx="455" cy="88" r="44" fill="#0d1a3d"/><path d="M0 480Q300 430 600 480V600H0Z" fill="#eaf4ff"/><rect x="370" y="150" width="40" height="90" fill="#7a2a1a"/><rect x="362" y="140" width="56" height="18" rx="9" fill="#fff"/>${[[390,110,16],[405,80,20],[425,45,24]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#9fb3d9" opacity=".6"/>`).join('')}<rect x="160" y="290" width="280" height="200" fill="#c0392b"/><path d="M130 300L300 170 470 300Z" fill="#5a2a14"/><path d="M120 305L300 160 480 305 465 318 300 188 135 318Z" fill="#fff"/><rect x="270" y="380" width="60" height="110" rx="8" fill="#5a2a14"/><circle cx="318" cy="440" r="5" fill="#f4c542"/><rect x="185" y="330" width="60" height="60" fill="#ffd95e"/><rect x="355" y="330" width="60" height="60" fill="#ffd95e"/><path d="M215 330v60M185 360h60M385 330v60M355 360h60" stroke="#c0392b" stroke-width="6"/><circle cx="300" cy="250" r="22" fill="#ffd95e"/><path d="M60 480L100 330 140 480Z M40 420L100 280 160 420Z" fill="#1f8a4c"/><path d="M460 480L510 320 560 480Z M445 420L510 270 575 420Z" fill="#1f8a4c"/><path d="M300 360a14 14 0 1 0 1 0" fill="none" stroke="#2fa865" stroke-width="8"/>${snow(70,57,'#fff',0,600,4)}`)},
+{name:"LE CANDELE",svg:W(`<rect width="600" height="600" fill="#3b1f5c"/>${snow(40,61,'#c9b6ff',0,600,4)}${[[160,'#c8233a',250],[300,'#fff',170],[440,'#f4c542',230]].map(([x,c,y])=>`<circle cx="${x}" cy="${y-50}" r="60" fill="#ffd95e" opacity=".18"/><rect x="${x-42}" y="${y}" width="84" height="${470-y}" rx="8" fill="${c}"/><path d="M${x-42} ${y+10}q20 30 10 60" stroke="#0002" stroke-width="10" fill="none"/><path d="M${x} ${y-80}C${x+30} ${y-40} ${x+22} ${y-8} ${x} ${y-6}C${x-22} ${y-8} ${x-30} ${y-40} ${x} ${y-80}Z" fill="#ff9f1c"/><path d="M${x} ${y-50}C${x+14} ${y-30} ${x+10} ${y-12} ${x} ${y-10}C${x-10} ${y-12} ${x-14} ${y-30} ${x} ${y-50}Z" fill="#fff3a6"/><rect x="${x-3}" y="${y-12}" width="6" height="14" fill="#333"/>`).join('')}<rect x="0" y="465" width="600" height="135" fill="#7a3b1f"/><rect x="0" y="465" width="600" height="18" fill="#9b5530"/><path d="M60 520q40-40 90-10q-30 10-20 40q-40-10-70-30z M190 540q50-30 90 5q-35 5-30 35q-35-15-60-40z M330 530q45-35 90 0q-35 8-28 40q-40-15-62-40z M460 520q45-35 90-5q-32 10-25 40q-40-12-65-35z" fill="#2fa865"/>${[[145,525],[160,540],[290,545],[420,535],[435,550],[555,525]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#e63946"/>`).join('')}${star(300,60,42,18,'#f4c542')}`)}
+];
+
+/* ---------- MENU ---------- */
+const $=s=>document.querySelector(s);
+let sel=0,n=3,sound=true,ghost=true,done={};
+try{done=JSON.parse(localStorage.getItem('puzzleNataleFatti')||'{}')}catch(e){}
+const okStar=star(20,20,18,8,'#f4c542').replace('<polygon','<svg class="ok" viewBox="0 0 40 40"><polygon')+'</svg>';
+function renderMenu(){
+  $('#imgs').innerHTML=IMGS.map((m,i)=>`<button class="card${i==sel?' on':''}" data-i="${i}" aria-pressed="${i==sel}">${m.svg}<span>${m.name}</span>${done[i]?okStar:''}</button>`).join('');
+}
+renderMenu();
+document.querySelectorAll('.size').forEach(b=>{
+  const k=+b.dataset.n,s=64/k;let g='';
+  for(let r=0;r<k;r++)for(let c=0;c<k;c++)g+=`<rect x="${c*s+1}" y="${r*s+1}" width="${s-2}" height="${s-2}" rx="2" fill="${(r+c)%2?'#f4c542':'#fffaf0'}"/>`;
+  b.querySelector('svg').innerHTML=g;
+  b.onclick=()=>{n=k;document.querySelectorAll('.size').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})};
+});
+$('#imgs').onclick=e=>{const b=e.target.closest('.card');if(!b)return;sel=+b.dataset.i;renderMenu();};
+
+/* ---------- SUONI ---------- */
+function tone(f,t=0,d=.15,type='triangle',v=.18){
+  if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.02)}catch(e){}
+}
+const sPick=()=>tone(520,0,.06,'sine',.08);
+const sSnap=()=>{tone(784,0,.12);tone(1046,.08,.18)};
+const sWin=()=>[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,i*.13,.25,'triangle',.2));
+
+/* ---------- GIOCO ---------- */
+const play=$('#play'),board=$('#board');
+const R=900;let pieces=[],L={},z=10,drag=null,t0=0,timer=null,placed=0;
+const loadImg=svg=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+
+function edge(ctx,x1,y1,x2,y2,t){
+  if(!t){ctx.lineTo(x2,y2);return}
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=uy,ny=-ux;
+  const p=(u,h)=>[x1+dx*u+nx*h*len*t,y1+dy*u+ny*h*len*t];
+  ctx.lineTo(...p(.36,0));
+  ctx.bezierCurveTo(...p(.42,.06),...p(.30,.25),...p(.5,.25));
+  ctx.bezierCurveTo(...p(.70,.25),...p(.58,.06),...p(.64,0));
+  ctx.lineTo(x2,y2);
+}
+async function start(){
+  $('#menu').hidden=true;$('#game').hidden=false;$('#win').hidden=true;
+  const m=IMGS[sel];
+  $('#who').innerHTML=m.svg+'<span>'+m.name+'</span>';
+  board.querySelector('img').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(m.svg);
+  pieces.forEach(p=>p.el.remove());pieces=[];placed=0;
+  const im=await loadImg(m.svg);
+  const s=R/n,mg=s*.25,src=document.createElement('canvas');
+  src.width=src.height=R+2*mg;src.getContext('2d').drawImage(im,mg,mg,R,R);
+  const H=[],V=[];
+  for(let r=0;r<n;r++){H[r]=[];V[r]=[];for(let c=0;c<n;c++){H[r][c]=Math.random()<.5?1:-1;V[r][c]=Math.random()<.5?1:-1}}
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    const cv=document.createElement('canvas'),S=s+2*mg;cv.width=cv.height=Math.ceil(S);cv.className='pc';
+    const ctx=cv.getContext('2d',{willReadFrequently:true});
+    const top=r?-H[r-1][c]:0,bot=r<n-1?H[r][c]:0,lef=c?-V[r][c-1]:0,rig=c<n-1?V[r][c]:0;
+    ctx.beginPath();ctx.moveTo(mg,mg);
+    edge(ctx,mg,mg,mg+s,mg,top);edge(ctx,mg+s,mg,mg+s,mg+s,rig);edge(ctx,mg+s,mg+s,mg,mg+s,bot);edge(ctx,mg,mg+s,mg,mg,lef);
+    ctx.closePath();ctx.save();ctx.clip();
+    ctx.drawImage(src,c*s,r*s,S,S,0,0,S,S);ctx.restore();
+    ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.stroke();
+    const p={el:cv,ctx,r,c,done:false,fx:0,fy:0};cv._p=p;pieces.push(p);play.appendChild(cv);
+  }
+  layout();scatter();
+  updCount();clearInterval(timer);t0=Date.now();timer=setInterval(tick,500);tick();
+}
+function layout(){
+  const w=play.clientWidth,h=play.clientHeight;if(!w||!h)return;
+  let D,bx,by,tr;
+  if(w>=h*1.05){D=Math.min(h-30,w*.56);bx=Math.max(14,(w*.6-D)/2);by=(h-D)/2;tr={x:bx+D+16,y:8,w:w-(bx+D+16)-8,h:h-16}}
+  else{D=Math.min(w-30,h*.56);bx=(w-D)/2;by=14;tr={x:8,y:by+D+18,w:w-16,h:h-(by+D+18)-8}}
+  const cell=D/n,P=cell*1.5;
+  L={w,h,D,bx,by,tr,cell,P};
+  Object.assign(board.style,{left:bx+'px',top:by+'px',width:D+'px',height:D+'px'});
+  pieces.forEach(p=>{p.el.style.width=p.el.style.height=P+'px';
+    if(p.done)pos(p,bx+p.c*cell-cell*.25,by+p.r*cell-cell*.25,false);else pos(p,p.fx*w,p.fy*h,false)});
+}
+function pos(p,x,y,save=true){
+  x=Math.max(-L.P*.3,Math.min(L.w-L.P*.7,x));y=Math.max(-L.P*.3,Math.min(L.h-L.P*.7,y));
+  p.el.style.transform=`translate(${x}px,${y}px)`;p.x=x;p.y=y;if(save){p.fx=x/L.w;p.fy=y/L.h}
+}
+function scatter(){
+  const {tr,P}=L;
+  pieces.filter(p=>!p.done).sort(()=>Math.random()-.5).forEach(p=>{
+    pos(p,tr.x+Math.random()*Math.max(0,tr.w-P),tr.y+Math.random()*Math.max(0,tr.h-P));
+    p.el.style.zIndex=++z;
+  });
+}
+new ResizeObserver(()=>{if(!$('#game').hidden)layout()}).observe(play);
+
+play.addEventListener('pointerdown',e=>{
+  for(const el of document.elementsFromPoint(e.clientX,e.clientY)){
+    const p=el._p;if(!p||p.done)continue;
+    const rc=el.getBoundingClientRect(),sx=(e.clientX-rc.left)/rc.width*el.width,sy=(e.clientY-rc.top)/rc.height*el.height;
+    if(p.ctx.getImageData(sx|0,sy|0,1,1).data[3]>20){
+      drag={p,dx:e.clientX-rc.left,dy:e.clientY-rc.top};el.style.zIndex=++z;el.classList.add('lift');
+      try{play.setPointerCapture(e.pointerId)}catch(_){}
+      sPick();e.preventDefault();break;
+    }
+  }
+});
+play.addEventListener('pointermove',e=>{
+  if(!drag)return;const pr=play.getBoundingClientRect();
+  pos(drag.p,e.clientX-pr.left-drag.dx,e.clientY-pr.top-drag.dy);
+});
+const drop=()=>{
+  if(!drag)return;const p=drag.p;drag=null;p.el.classList.remove('lift');
+  const tx=L.bx+p.c*L.cell-L.cell*.25,ty=L.by+p.r*L.cell-L.cell*.25;
+  if(Math.hypot(p.x-tx,p.y-ty)<L.cell*.3){
+    p.done=true;p.el.classList.add('done');pos(p,tx,ty,false);placed++;sSnap();updCount();
+    if(placed===n*n)win();
+  }
+};
+play.addEventListener('pointerup',drop);play.addEventListener('pointercancel',drop);
+
+function updCount(){$('#cnt').textContent=placed+' / '+n*n}
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function tick(){$('#time').textContent=fmt(Date.now()-t0)}
+
+function win(){
+  clearInterval(timer);const t=Date.now()-t0;
+  done[sel]=1;try{localStorage.setItem('puzzleNataleFatti',JSON.stringify(done))}catch(e){}
+  $('#winpic').innerHTML=IMGS[sel].svg.replace('<svg ','<svg class="pic" ');
+  $('.stars').innerHTML=[1,2,3].map(i=>`<svg viewBox="0 0 40 40">${star(20,20,19,8,i<=n?'#f4c542':'#ffffff55')}</svg>`).join('');
+  $('#wintxt').textContent='HAI FINITO IL PUZZLE DA '+n*n+' PEZZI IN '+fmt(t);
+  setTimeout(()=>{$('#win').hidden=false;sWin();confetti()},500);
+}
+
+/* ---------- CORIANDOLI ---------- */
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cv=$('#conf'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#f4c542','#e63946','#2fa865','#fff','#4cc9f0'];
+  const ps=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.6,v:2+Math.random()*4,a:Math.random()*6,s:6+Math.random()*8,c:cols[(Math.random()*5)|0]}));
+  const end=Date.now()+3500;
+  (function f(){c.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.y+=p.v;p.a+=.1;p.x+=Math.sin(p.a)*1.5;c.fillStyle=p.c;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()});
+    if(Date.now()<end)requestAnimationFrame(f);else c.clearRect(0,0,cv.width,cv.height)})();
+}
+
+/* ---------- PULSANTI ---------- */
+$('#go').onclick=start;
+const toMenu=()=>{clearInterval(timer);$('#win').hidden=true;$('#game').hidden=true;$('#menu').hidden=false;renderMenu()};
+$('#home').onclick=toMenu;$('#back').onclick=toMenu;
+$('#again').onclick=start;
+$('#next').onclick=()=>{sel=(sel+1)%IMGS.length;start()};
+$('#mix').onclick=scatter;
+$('#help').onclick=()=>{ghost=!ghost;board.classList.toggle('nog',!ghost);$('#help').classList.toggle('off',!ghost);$('#help').setAttribute('aria-pressed',ghost)};
+$('#snd').onclick=()=>{sound=!sound;$('#snd').classList.toggle('off',!sound);$('#wave').style.display=sound?'':'none';$('#snd').setAttribute('aria-pressed',sound)};
+$('#fs').onclick=()=>{
+  const d=document,el=d.documentElement;
+  try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+  else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}}catch(e){}
+};
+}
+</script>
+</body>
+</html>

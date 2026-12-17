@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghirlanda della memoria</title>
+<meta name="claude:search" content="Gioco di memoria natalizio in stile Simon per bambini della primaria. Una ghirlanda con quattro palline colorate si illumina e suona in sequenza; il bambino deve ripetere la sequenza toccando le palline nello stesso ordine. Ogni pallina ha un colore, una nota e un simbolo. Testi in maiuscolo, pulsante schermo intero.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2f45;--red:#c8233a;--gold:#f4c542;--ink:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 50% 40%,#1b4a66,#0b2233 75%);color:var(--ink);font:700 17px/1.4 "Baloo 2",system-ui,sans-serif;text-transform:uppercase;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;text-transform:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 16px;background:var(--gold);color:#3a2a00;font-weight:800;box-shadow:0 4px 0 #b58c12}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b58c12}
+.btn.off{background:#3c6a5a;color:var(--ink);box-shadow:0 4px 0 #234638}
+@media(max-width:560px){.btn .t{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);display:flex;align-items:center;gap:10px;padding:8px 14px;box-shadow:0 4px 0 #8e1526}
+header h1{margin:0;font-size:clamp(22px,4.5vw,40px);line-height:1.05;flex:1}
+#info{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:12px}
+.pill{background:#ffffff1c;border-radius:999px;padding:6px 18px;display:flex;align-items:center;gap:8px;font-size:20px}
+#msg{font-size:clamp(24px,5vw,40px);text-align:center;min-height:1.3em;display:flex;align-items:center;justify-content:center;gap:12px;margin:0}
+#msg svg{width:1.2em;height:1.2em}
+main{flex:1;display:grid;place-items:center;min-height:0;padding:8px}
+#wr{width:min(88vw,calc(100dvh - 300px),620px);height:auto;aspect-ratio:1;overflow:visible}
+.b{cursor:pointer;transition:filter .12s,transform .12s;transform-box:fill-box;transform-origin:center}
+.b .glass{opacity:.55;transition:opacity .12s}
+.b.lit .glass{opacity:1}
+.b.lit{filter:drop-shadow(0 0 28px #fff) brightness(1.35);transform:scale(1.08)}
+.b:focus-visible{outline:none}.b:focus-visible circle.ring{stroke:var(--gold);stroke-width:8}
+#go{font-size:26px;padding:10px 34px;min-height:60px}
+footer{display:flex;justify-content:center;gap:12px;padding:10px 12px 16px;flex-wrap:wrap}
+</style>
+<header>
+  <h1>LA GHIRLANDA DELLA MEMORIA</h1>
+  <button class="btn" id="snd" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="t">SUONO</span></button>
+  <button class="btn" id="fs"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">SCHERMO INTERO</span></button>
+</header>
+<div id="info">
+  <div class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>LIVELLO <span id="lv">0</span></div>
+  <div class="pill"><svg class="i" viewBox="0 0 24 24" style="fill:#f4c542;stroke:#f4c542"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>RECORD <span id="best">0</span></div>
+</div>
+<p id="msg">PREMI GIOCA!</p>
+<main>
+<svg id="wr" viewBox="0 0 600 600" role="group" aria-label="GHIRLANDA"></svg>
+</main>
+<footer>
+  <button class="btn" id="go"><svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M7 4l13 8-13 8z"/></svg>GIOCA</button>
+  <button class="btn off" id="slow" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 16c2-6 8-8 12-5 3 2 3 6 6 5M6 16v3M15 16v3"/></svg>LENTO</button>
+</footer>
+<script>
+{
+let ac;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function unlock(){
+  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}
+  if(unlock.done)return;unlock.done=1;
+  try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+  try{const sr=8000,n=800,buf=new ArrayBuffer(44+n),v=new DataView(buf),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+    w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+    for(let i=0;i<n;i++)v.setUint8(44+i,128);
+    const a=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));a.loop=true;a.setAttribute('playsinline','');const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+}
+document.addEventListener('pointerdown',unlock,true);document.addEventListener('touchend',unlock,true);document.addEventListener('keydown',unlock,true);
+const $=s=>document.querySelector(s);
+const B=[
+ {c:'#e63946',d:'#8e1526',f:329.6,n:'ROSSA',sym:'<path d="M0 14C-18 2-16-12-8-14 -3-15 0-10 0-8 0-10 3-15 8-14 16-12 18 2 0 14Z" fill="#fff"/>',x:300,y:150},
+ {c:'#2f80ed',d:'#173f80',f:261.6,n:'BLU',sym:'<path d="M0-16L15 0 0 16-15 0Z" fill="#fff"/>',x:450,y:300},
+ {c:'#2fa865',d:'#155c35',f:392,n:'VERDE',sym:'<path d="M0-16L16 14H-16Z" fill="#fff"/>',x:300,y:450},
+ {c:'#f4c542',d:'#a77d0b',f:523.3,n:'GIALLA',sym:'<path d="M0-17l4.5 10H15l-8 7 3 11L0 4.5-10 11l3-11-8-7H-4.5Z" fill="#fff"/>',x:150,y:300}
+];
+let leaves='';
+for(let i=0;i<48;i++){const a=i/48*Math.PI*2,r=150+(i%3-1)*22,x=300+r*Math.cos(a),y=300+r*Math.sin(a),rot=a*180/Math.PI+(i%2?40:-40);
+ leaves+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="34" ry="14" fill="${i%2?'#1f7a46':'#2a9a58'}" transform="rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}
+let berries='';[[0.4],[1.2],[2],[2.75],[3.5],[4.3],[5.1],[5.9]].forEach(([a])=>{const x=300+175*Math.cos(a),y=300+175*Math.sin(a);berries+=`<circle cx="${x+6}" cy="${y}" r="9" fill="#e63946"/><circle cx="${x-6}" cy="${y+6}" r="9" fill="#c1121f"/>`});
+$('#wr').innerHTML=`<circle cx="300" cy="300" r="150" fill="none" stroke="#14532f" stroke-width="80"/>${leaves}${berries}
+<path d="M300 48c-30-30-70-20-60 5s50 5 60-5c10 10 50 30 60 5s-30-35-60-5z" fill="#c8233a"/><path d="M295 55l-30 60M305 55l30 60" stroke="#c8233a" stroke-width="16" stroke-linecap="round"/><circle cx="300" cy="52" r="12" fill="#8e1526"/>
+`+B.map((b,i)=>`<g class="b" id="b${i}" tabindex="0" role="button" aria-label="PALLINA ${b.n}" data-i="${i}">
+<rect x="${b.x-12}" y="${b.y-82}" width="24" height="18" rx="3" fill="#cfcfcf"/>
+<circle class="ring" cx="${b.x}" cy="${b.y}" r="68" fill="${b.d}" stroke="#ffffff55" stroke-width="4"/>
+<circle class="glass" cx="${b.x}" cy="${b.y}" r="64" fill="${b.c}"/>
+<ellipse cx="${b.x-24}" cy="${b.y-26}" rx="18" ry="11" fill="#fff" opacity=".55" transform="rotate(-35 ${b.x-24} ${b.y-26})"/>
+<g transform="translate(${b.x} ${b.y+6}) scale(1.6)">${b.sym}</g></g>`).join('');
+
+let sound=true,seq=[],step=0,busy=true,best=0,slow=false;
+try{best=+localStorage.getItem('simonNataleRecord')||0}catch(e){}
+$('#best').textContent=best;
+function tone(f,d=.4,type='triangle',v=.25,t=0){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const s=ac.currentTime+t,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function flash(i,ms){const g=$('#b'+i);g.classList.add('lit');tone(B[i].f,ms/1000+.1);await wait(ms);g.classList.remove('lit')}
+const ICON={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+hand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 11V4a1.5 1.5 0 0 1 3 0v6M12 10V3a1.5 1.5 0 0 1 3 0v7M15 10V5a1.5 1.5 0 0 1 3 0v8c0 5-3 8-7 8-3 0-4-1-6-4l-3-5a1.5 1.5 0 0 1 2.5-1.5L9 14V8a1.5 1.5 0 0 1 3 0"/></svg>',
+ok:'<svg viewBox="0 0 24 24" fill="none" stroke="#7CFC9A" stroke-width="3.5" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>',
+no:'<svg viewBox="0 0 24 24" fill="none" stroke="#ff8a8a" stroke-width="3.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>'};
+const say=(ic,t)=>$('#msg').innerHTML=(ic?ICON[ic]:'')+'<span>'+t+'</span>';
+async function playSeq(){
+  busy=true;say('eye','GUARDA E ASCOLTA...');await wait(800);
+  const sp=slow?750:Math.max(300,600-seq.length*20);
+  for(const i of seq){await flash(i,sp);await wait(sp*.4)}
+  step=0;busy=false;say('hand','TOCCA A TE!');
+}
+async function next(){seq.push(Math.random()*4|0);$('#lv').textContent=seq.length;await playSeq()}
+async function press(i){
+  if(busy)return;flash(i,250);
+  if(i!==seq[step]){busy=true;tone(140,.6,'sawtooth',.15);say('no','OPS! SEQUENZA SBAGLIATA');
+    const lv=seq.length-1;if(lv>best){best=lv;$('#best').textContent=best;try{localStorage.setItem('simonNataleRecord',best)}catch(e){}}
+    await wait(1200);say('','HAI RICORDATO '+lv+' '+(lv==1?'PALLINA':'PALLINE')+'. PREMI GIOCA!');$('#go').hidden=false;return}
+  step++;
+  if(step===seq.length){busy=true;await wait(350);[523,659,784].forEach((f,k)=>tone(f,.2,'triangle',.18,k*.09));say('ok','BRAVO!');await wait(900);next()}
+}
+document.querySelectorAll('.b').forEach(g=>{
+  g.addEventListener('pointerdown',e=>{e.preventDefault();press(+g.dataset.i)});
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();press(+g.dataset.i)}});
+});
+$('#go').onclick=()=>{seq=[];$('#go').hidden=true;next()};
+$('#slow').onclick=()=>{slow=!slow;$('#slow').classList.toggle('off',!slow);$('#slow').setAttribute('aria-pressed',slow)};
+$('#snd').onclick=()=>{sound=!sound;$('#snd').classList.toggle('off',!sound);$('#wave').style.display=sound?'':'none';$('#snd').setAttribute('aria-pressed',sound)};
+$('#fs').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}}catch(e){}};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trova il doppio di Natale</title>
+<meta name="claude:search" content="Gioco natalizio di osservazione e velocità simile al Dobble per bambini della primaria. Due carte rotonde con simboli di Natale di varie dimensioni e rotazioni hanno sempre un solo simbolo in comune: bisogna trovarlo e toccarlo. Tre livelli (5, 6 o 8 simboli per carta), dieci manche, tempo e stelline. Testi in maiuscolo, voce, schermo intero.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#123d2f;--red:#c8233a;--gold:#f4c542;--ink:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 50% 30%,#1d5a45,#0f3326 75%);color:var(--ink);font:700 17px/1.4 "Baloo 2",system-ui,sans-serif;text-transform:uppercase;display:flex;flex-direction:column;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;text-transform:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 16px;background:var(--gold);color:#3a2a00;font-weight:800;box-shadow:0 4px 0 #b58c12}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b58c12}
+.btn.alt{background:var(--ink);color:#123d2f;box-shadow:0 4px 0 #b9b2a0}
+.btn.off{background:#2b5c4a;color:var(--ink);box-shadow:0 4px 0 #1b3d30}
+@media(max-width:560px){.btn .t{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);display:flex;align-items:center;gap:10px;padding:8px 14px;box-shadow:0 4px 0 #8e1526}
+header h1{margin:0;font-size:clamp(22px,4.5vw,40px);line-height:1.05;flex:1}
+#bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:10px}
+.grp{display:flex;gap:6px;background:#0b2a20;padding:5px;border-radius:18px}
+.pill{background:#ffffff1c;border-radius:999px;padding:4px 16px;display:flex;align-items:center;gap:8px}
+#msg{text-align:center;font-size:clamp(20px,4vw,30px);margin:2px 0;min-height:1.4em;display:flex;justify-content:center;align-items:center;gap:10px}
+#msg svg{width:1.3em;height:1.3em}
+main{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(10px,3vw,40px);padding:8px 10px 20px}
+.disc{width:min(44vw,calc(100dvh - 260px),440px);aspect-ratio:1;flex:none}
+@media(max-aspect-ratio:1/1){.disc{width:min(80vw,calc((100dvh - 290px)/2),440px)}}
+.disc .s{cursor:pointer;transition:transform .15s}
+.disc .s:hover{filter:brightness(1.08)}
+.disc .s.good{filter:drop-shadow(0 0 6px #7CFC9A) drop-shadow(0 0 3px #7CFC9A)}
+.disc .s.bad{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#win{position:fixed;inset:0;background:#0b2a20e6;display:grid;place-items:center;z-index:50;padding:16px}
+#win[hidden]{display:none}
+.box{background:var(--red);border:6px solid var(--gold);border-radius:24px;padding:24px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 0 #8e1526}
+.box h3{font-size:clamp(32px,7vw,48px);margin:0;line-height:1.05}
+.box p{font-size:19px;margin:6px 0 16px}
+.stars svg{width:50px;height:50px}
+</style>
+<header>
+  <h1>TROVA IL DOPPIO DI NATALE</h1>
+  <button class="btn" id="voice" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="t">VOCE</span></button>
+  <button class="btn" id="fs"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">SCHERMO INTERO</span></button>
+</header>
+<div id="bar">
+  <div class="grp" id="lv">
+    <button class="btn" data-k="5">FACILE</button>
+    <button class="btn off" data-k="6">MEDIO</button>
+    <button class="btn off" data-k="8">DIFFICILE</button>
+  </div>
+  <div class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span id="rd">1 / 10</span></div>
+  <div class="pill"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg><span id="tm">0:00</span></div>
+  <button class="btn alt" id="new"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg><span class="t">RICOMINCIA</span></button>
+</div>
+<p id="msg"></p>
+<main>
+  <svg class="disc" id="d0" viewBox="0 0 200 200" aria-label="CARTA 1"></svg>
+  <svg class="disc" id="d1" viewBox="0 0 200 200" aria-label="CARTA 2"></svg>
+</main>
+<div id="win" hidden><div class="box"><div class="stars"></div><h3>BRAVISSIMO!</h3><p id="wt"></p><button class="btn alt" id="again"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>GIOCA ANCORA</button></div></div>
+<script>
+{
+let ac;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function unlock(){
+  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}
+  if(unlock.done)return;unlock.done=1;
+  try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+  try{const sr=8000,n=800,buf=new ArrayBuffer(44+n),v=new DataView(buf),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+    w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+    for(let i=0;i<n;i++)v.setUint8(44+i,128);
+    const a=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));a.loop=true;a.setAttribute('playsinline','');const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+}
+document.addEventListener('pointerdown',unlock,true);document.addEventListener('touchend',unlock,true);document.addEventListener('keydown',unlock,true);
+
+const $=s=>document.querySelector(s);
+const ITEMS=[['ALBERO','<path d="M50 8L22 44h12L14 72h72L66 44h12Z" fill="#1f8a4c"/><rect x="43" y="72" width="14" height="16" fill="#7a4a24"/><circle cx="40" cy="40" r="5" fill="#e63946"/><circle cx="60" cy="56" r="5" fill="#f4c542"/><circle cx="38" cy="62" r="5" fill="#2f80ed"/>'],
+ ['STELLA','<path d="M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 37l30-3z" fill="#f4c542" stroke="#c99a10" stroke-width="3"/>'],
+ ['CAMPANA','<path d="M50 14c-18 0-26 14-26 32v18l-8 10h68l-8-10V46c0-18-8-32-26-32z" fill="#f4c542" stroke="#c99a10" stroke-width="3"/><circle cx="50" cy="82" r="8" fill="#c99a10"/><path d="M38 10q12 10 24 0" stroke="#e63946" stroke-width="6" fill="none"/>'],
+ ['REGALO','<rect x="14" y="40" width="72" height="50" fill="#e63946"/><rect x="10" y="30" width="80" height="14" fill="#ff5c6c"/><rect x="44" y="30" width="12" height="60" fill="#f4c542"/><ellipse cx="38" cy="22" rx="12" ry="8" fill="#f4c542"/><ellipse cx="62" cy="22" rx="12" ry="8" fill="#f4c542"/>'],
+ ['PUPAZZO','<circle cx="50" cy="70" r="24" fill="#fff" stroke="#9cc" stroke-width="3"/><circle cx="50" cy="36" r="17" fill="#fff" stroke="#9cc" stroke-width="3"/><rect x="36" y="6" width="28" height="16" fill="#222"/><rect x="30" y="20" width="40" height="5" fill="#222"/><circle cx="44" cy="33" r="2.5" fill="#222"/><circle cx="56" cy="33" r="2.5" fill="#222"/><path d="M50 38l12 3-12 2z" fill="#f77f00"/><rect x="34" y="50" width="32" height="7" rx="3" fill="#e63946"/>'],
+ ['CANDELA','<rect x="36" y="40" width="28" height="52" rx="4" fill="#e63946"/><path d="M50 8c10 12 8 24 0 26-8-2-10-14 0-26z" fill="#ff9f1c"/><path d="M50 18c4 6 3 12 0 13-3-1-4-7 0-13z" fill="#fff3a6"/><rect x="48.5" y="32" width="3" height="8" fill="#333"/>'],
+ ['PALLINA','<rect x="43" y="8" width="14" height="10" fill="#bbb"/><circle cx="50" cy="56" r="36" fill="#2f80ed"/><path d="M16 50q34 14 68 0M18 66q32 12 64 0" stroke="#f4c542" stroke-width="5" fill="none"/><ellipse cx="36" cy="40" rx="8" ry="5" fill="#fff" opacity=".6"/>'],
+ ['CALZA','<path d="M34 10h34v46l12 14c6 8 2 20-10 20H40c-10 0-12-12-6-18z" fill="#e63946"/><rect x="30" y="8" width="42" height="16" rx="4" fill="#fff"/><circle cx="50" cy="50" r="4" fill="#f4c542"/>'],
+ ['BASTONCINO','<path d="M38 92V34a14 14 0 0 1 28 0v6" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M38 92V34a14 14 0 0 1 28 0v6" stroke="#e63946" stroke-width="13" fill="none" stroke-dasharray="7 7" stroke-linecap="butt"/>'],
+ ['FIOCCO DI NEVE','<g stroke="#2f80ed" stroke-width="6" stroke-linecap="round"><path d="M50 8v84M14 29l72 42M14 71l72-42"/><path d="M50 22l-8-8M50 22l8-8M50 78l-8 8M50 78l8 8M26 36l-11 3M26 36l-3-11M74 64l11-3M74 64l3 11M26 64l-3 11M26 64l-11-3M74 36l3-11M74 36l11 3"/></g>'],
+ ['CAPPELLO','<path d="M18 74C22 40 44 18 68 20c10 2 16 14 18 30L74 54c-2-10-6-16-12-16L80 74z" fill="#e63946"/><circle cx="84" cy="56" r="9" fill="#fff"/><rect x="12" y="70" width="76" height="16" rx="8" fill="#fff"/>'],
+ ['BISCOTTO','<g fill="#b8692f"><circle cx="50" cy="24" r="15"/><rect x="34" y="36" width="32" height="34" rx="12"/><rect x="14" y="40" width="30" height="13" rx="6.5"/><rect x="56" y="40" width="30" height="13" rx="6.5"/><rect x="34" y="62" width="14" height="30" rx="7"/><rect x="52" y="62" width="14" height="30" rx="7"/></g><circle cx="45" cy="21" r="2.5" fill="#fff"/><circle cx="55" cy="21" r="2.5" fill="#fff"/><path d="M44 29q6 5 12 0" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="50" cy="46" r="3.5" fill="#e63946"/><circle cx="50" cy="58" r="3.5" fill="#2fa865"/>'],
+ ['LUNA','<path d="M62 10a42 42 0 1 0 28 62A34 34 0 1 1 62 10z" fill="#f4c542"/>'],
+ ['MUFFOLA','<path d="M30 20c0-8 30-10 34 0v20l10-8c8-6 16 4 10 10L66 62v14H34V40z" fill="#2f80ed"/><rect x="30" y="72" width="40" height="16" rx="4" fill="#fff"/><path d="M38 34h20M38 46h20" stroke="#fff" stroke-width="4"/>'],
+ ['AGRIFOGLIO','<path d="M50 52C34 30 14 36 8 28c6 12 2 20 10 22-6 4-2 12 6 12 2 8 10 6 14 2 2 4 8 4 12-12z" fill="#2fa865"/><path d="M50 52C66 30 86 36 92 28c-6 12-2 20-10 22 6 4 2 12-6 12-2 8-10 6-14 2-2 4-8 4-12-12z" fill="#1f8a4c"/><circle cx="44" cy="58" r="9" fill="#e63946"/><circle cx="58" cy="60" r="9" fill="#c1121f"/><circle cx="50" cy="70" r="9" fill="#e63946"/>'],
+ ['CASETTA','<path d="M10 48L50 14l40 34z" fill="#7a2a1a"/><path d="M8 50L50 12l42 38-6 4L50 22 14 54z" fill="#fff"/><rect x="20" y="48" width="60" height="42" fill="#e63946"/><rect x="44" y="64" width="14" height="26" fill="#5a2a14"/><rect x="26" y="56" width="12" height="12" fill="#f4c542"/><rect x="64" y="56" width="12" height="12" fill="#f4c542"/>']
+];
+let k=5,round=0,common=-1,lock=false,t0=0,timer=null,errors=0,voice=true;
+const ROUNDS=10;
+function tone(f,d=.15,t=0,type='triangle',v=.18){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const s=ac.currentTime+t,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
+function speak(w){if(!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w.toLowerCase());u.lang='it-IT';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+const ICON={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',ok:'<svg viewBox="0 0 24 24" fill="none" stroke="#7CFC9A" stroke-width="3.5" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>',no:'<svg viewBox="0 0 24 24" fill="none" stroke="#ff8a8a" stroke-width="3.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>'};
+const say=(ic,t)=>$('#msg').innerHTML=(ic?ICON[ic]:'')+'<span>'+t+'</span>';
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function slots(n){const r=n<=6?58:64,out=[{x:100,y:100,s:n<=6?54:46}],m=n-1,off=Math.random()*Math.PI*2;
+  for(let i=0;i<m;i++){const a=off+i/m*Math.PI*2;out.push({x:100+r*Math.cos(a),y:100+r*Math.sin(a),s:n<=6?(40+Math.random()*12):(34+Math.random()*10)})}return out}
+function cardSVG(ids){
+  const sl=shuf(slots(ids.length));
+  return `<circle cx="100" cy="100" r="96" fill="#fffaf0" stroke="#f4c542" stroke-width="6"/>`+ids.map((id,i)=>{const p=sl[i],sc=p.s/100,rot=(Math.random()*360)|0;
+    return `<g class="s" data-id="${id}" role="button" aria-label="${ITEMS[id][0]}"><g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${rot}) scale(${sc.toFixed(3)}) translate(-50 -50)"><rect width="100" height="100" fill="transparent"/>${ITEMS[id][1]}</g></g>`}).join('');
+}
+function deal(){
+  lock=false;const ids=shuf([...ITEMS.keys()]);common=ids[0];
+  const a=[common,...ids.slice(1,k)],b=[common,...ids.slice(k,2*k-1)];
+  $('#d0').innerHTML=cardSVG(shuf(a));$('#d1').innerHTML=cardSVG(shuf(b));
+  $('#rd').textContent=(round+1)+' / '+ROUNDS;say('eye','QUALE DISEGNO C\'È IN TUTTE E DUE LE CARTE?');
+}
+function start(){round=0;errors=0;$('#win').hidden=true;clearInterval(timer);t0=Date.now();timer=setInterval(tick,500);tick();deal()}
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function tick(){$('#tm').textContent=fmt(Date.now()-t0)}
+document.querySelector('main').addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.s');if(!g||lock)return;e.preventDefault();const id=+g.dataset.id;
+  if(id===common){lock=true;document.querySelectorAll(`.s[data-id="${id}"]`).forEach(x=>x.classList.add('good'));
+    tone(784,.12);tone(1046,.2,.09);speak(ITEMS[id][0]);say('ok','SÌ! '+ITEMS[id][0]);
+    setTimeout(()=>{round++;if(round>=ROUNDS)win();else deal()},1100);}
+  else{errors++;g.classList.remove('bad');void g.getBBox();g.classList.add('bad');tone(170,.25,0,'sawtooth',.1);say('no','NON È QUESTO, RIPROVA!')}
+});
+function win(){
+  clearInterval(timer);const st=errors<=1?3:errors<=4?2:1;
+  $('.stars').innerHTML=[1,2,3].map(i=>`<svg viewBox="0 0 100 100"><path d="M50 6l11 26 28 2-21 18 7 28-25-15-25 15 7-28L11 34l28-2z" fill="${i<=st?'#f4c542':'#ffffff44'}"/></svg>`).join('');
+  $('#wt').textContent='10 COPPIE TROVATE IN '+fmt(Date.now()-t0)+' CON '+errors+' '+(errors===1?'ERRORE':'ERRORI');
+  $('#win').hidden=false;[523,659,784,1046,1318].forEach((f,i)=>tone(f,.25,i*.12));
+}
+$('#lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;k=+b.dataset.k;$('#lv').querySelectorAll('button').forEach(x=>{x.classList.toggle('off',x!==b);x.setAttribute('aria-pressed',x===b)});start()};
+$('#new').onclick=start;$('#again').onclick=start;
+$('#voice').onclick=()=>{voice=!voice;$('#voice').classList.toggle('off',!voice);$('#wave').style.display=voice?'':'none';$('#voice').setAttribute('aria-pressed',voice)};
+$('#fs').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}}catch(e){}};
+start();
+}
+</script>
+</body>
+</html>
